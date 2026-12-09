@@ -1,5 +1,32 @@
-// Ottawa, Ontario, Canada
-const OTTAWA = { latitude: 45.4215, longitude: -75.6972 };
+export interface City {
+  name: string;
+  latitude: number;
+  longitude: number;
+  timezone: string;
+}
+
+export const CITIES: Record<string, City> = {
+  ottawa: { name: "Ottawa", latitude: 45.4215, longitude: -75.6972, timezone: "America/Toronto" },
+  toronto: { name: "Toronto", latitude: 43.6532, longitude: -79.3832, timezone: "America/Toronto" },
+  vancouver: {
+    name: "Vancouver",
+    latitude: 49.2827,
+    longitude: -123.1207,
+    timezone: "America/Vancouver",
+  },
+};
+
+export class UnknownCityError extends Error {}
+
+export function resolveCity(input: string): City {
+  const key = input.trim().toLowerCase();
+  if (!Object.hasOwn(CITIES, key)) {
+    throw new UnknownCityError(
+      `Unknown city "${input.trim()}". Try: ${Object.keys(CITIES).join(", ")}`,
+    );
+  }
+  return CITIES[key];
+}
 
 // WMO weather interpretation codes -> plain-English phrases
 function describeWeatherCode(code: number): string {
@@ -17,11 +44,11 @@ function describeWeatherCode(code: number): string {
   return "unsettled";
 }
 
-export async function getOttawaWeather(): Promise<string> {
+export async function getWeather(city: City): Promise<string> {
   const url =
     `https://api.open-meteo.com/v1/forecast` +
-    `?latitude=${OTTAWA.latitude}&longitude=${OTTAWA.longitude}` +
-    `&current=weather_code,temperature_2m&timezone=America%2FToronto`;
+    `?latitude=${city.latitude}&longitude=${city.longitude}` +
+    `&current=weather_code,temperature_2m&timezone=${encodeURIComponent(city.timezone)}`;
 
   const res = await fetch(url, { signal: AbortSignal.timeout(5000) });
   if (!res.ok) throw new Error(`Weather API returned ${res.status}`);
@@ -30,5 +57,5 @@ export async function getOttawaWeather(): Promise<string> {
     current: { weather_code: number; temperature_2m: number };
   };
   const { weather_code, temperature_2m } = data.current;
-  return `It's ${describeWeatherCode(weather_code)} today in Ottawa (${Math.round(temperature_2m)}°C).`;
+  return `It's ${describeWeatherCode(weather_code)} today in ${city.name} (${Math.round(temperature_2m)}°C).`;
 }
