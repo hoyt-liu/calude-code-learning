@@ -1,3 +1,6 @@
 node_modules
 dist
 .env
+.claude/settings.local.json
+CLAUDE.local.md
+.DS_Store
