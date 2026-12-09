@@ -6,3 +6,7 @@ Practice project for my Claude Code learning course. Code goes in `src/`, notes 
 npm install
 npm start
 ```
+
+## Project layout
+
+See the "Claude Code layout" section in `CLAUDE.md`.
